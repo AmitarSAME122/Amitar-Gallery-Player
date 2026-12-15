@@ -6,6 +6,10 @@
 <p align="center"><strong>One library. Every memory. A fluid media workspace.</strong></p>
 <p align="center">An offline-first, cross-platform photo, video and audio library built with Flutter.</p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Cross--Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS%20%7C%20Web-2ea44f?style=for-the-badge&logo=flutter&logoColor=white" alt="Cross-Platform" />
+</p>
+
 [English](README.md) · [فارسی](README.fa.md) · [Latest maintenance report](RELEASE_REPORT_FA_2026-12-12.md) · [UI and personalization patch report](POLISH_REPORT_FA_2026-12-12.md)
 
 <p align="center">
