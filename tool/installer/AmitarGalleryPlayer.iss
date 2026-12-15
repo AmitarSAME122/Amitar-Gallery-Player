@@ -1,290 +1,350 @@
-; ====================================================================
-;  Amitar Gallery Player — Inno Setup 7 Installer Script
-;  Final Edition
+; ============================================================================
+; Amitar Gallery Player — Direct Windows Installer
+; Inno Setup 7.1.1 compatible
 ;
-;  Requires Inno Setup 7.0 or later.
+; PURPOSE
+;   Open this .iss file directly in Inno Setup Compiler and press F9.
+;   No PowerShell wrapper and no second Flutter build are required.
 ;
-;  Key features:
-;    • Auto light/dark theme via WizardStyle=modern dynamic
-;    • Separate dark-mode images via *DynamicDark directives
-;    • Simple / Advanced installation modes
-;    • Full shortcut management (Desktop & Start Menu)
-;    • Custom uninstaller title & icon
-;    • "View Details" button during installation
-;    • Bilingual footer (English / Persian)
-; ====================================================================
+; EXPECTED FLUTTER RELEASE OUTPUT
+;   <ProjectRoot>\build\windows\x64\runner\Release\
+;       amitar_gallery_player.exe
+;       flutter_windows.dll
+;       data\flutter_assets\
+;
+; PROJECT ROOT RESOLUTION ORDER
+;   1. /DProjectRoot override (if supplied by ISCC)
+;   2. AMITAR_GALLERY_PLAYER_PROJECT_ROOT environment variable
+;   3. Root inferred from this script's SourcePath (script in repo root,
+;      tool\, or tool\installer\)
+;   4. The user's previously supplied local project path
+;      D:\New folder6\AmitarGalleryPlayer
+;
+; BUILD ROOT RESOLUTION ORDER
+;   1. /DBuildRoot override (if supplied by ISCC)
+;   2. AMITAR_GALLERY_PLAYER_BUILD_ROOT environment variable
+;   3. Standard Flutter Windows Release output under ProjectRoot
+;   4. SourcePath itself, if this script is placed beside the release files
+;
+; All path checks happen at COMPILATION time. The installed application does
+; not need access to the developer's repository or build folder.
+; ============================================================================
 
-#ifndef BuildRoot
-  #define BuildRoot "..\..\build\windows\x64\runner\Release"
-#endif
 #ifndef AppVersion
   #define AppVersion "1.0.0"
 #endif
-#ifndef OutputDir
-  #define OutputDir "..\..\dist"
-#endif
-#ifndef ProjectRoot
-  #define ProjectRoot "..\.."
-#endif
-#ifndef InstallerAssets
-  #define InstallerAssets ProjectRoot + "\assets\installer"
+
+#ifndef AppVersionInfo
+  #define AppVersionInfo "1.0.0.0"
 #endif
 
-#define AppName      "AmitarGalleryPlayer"
-#define AppExeName   "amitar_gallery_player.exe"
+#define AppName "AmitarGalleryPlayer"
+#define AppDisplayName "Amitar Gallery Player"
+#define AppExeName "amitar_gallery_player.exe"
 #define AppPublisher "Seyed Amir Mohammad Emami"
-#define AppURL       "https://github.com/AmitarSAME122/Amitar-Gallery-Player"
+#define AppURL "https://github.com/AmitarSAME122/Amitar-Gallery-Player"
+
+; ---------------------------------------------------------------------------
+; Resolve the repository root.
+; SourcePath is the directory containing the root .iss script, not the current
+; working directory of Inno Setup. This makes GUI compilation deterministic.
+; ---------------------------------------------------------------------------
+#ifndef ProjectRoot
+  #define EnvProjectRoot GetEnv("AMITAR_GALLERY_PLAYER_PROJECT_ROOT")
+
+  #if (EnvProjectRoot != "") && (FileExists(AddBackslash(EnvProjectRoot) + "pubspec.yaml") != 0)
+    #define ProjectRoot EnvProjectRoot
+  #elif FileExists(AddBackslash(SourcePath) + "pubspec.yaml") != 0
+    #define ProjectRoot SourcePath
+  #elif FileExists(AddBackslash(SourcePath) + "..\pubspec.yaml") != 0
+    #define ProjectRoot AddBackslash(SourcePath) + ".."
+  #elif FileExists(AddBackslash(SourcePath) + "..\..\pubspec.yaml") != 0
+    #define ProjectRoot AddBackslash(SourcePath) + "..\.."
+  #elif FileExists(AddBackslash(SourcePath) + "..\..\..\pubspec.yaml") != 0
+    #define ProjectRoot AddBackslash(SourcePath) + "..\..\.."
+  #elif FileExists("D:\New folder6\AmitarGalleryPlayer\pubspec.yaml") != 0
+    #define ProjectRoot "D:\New folder6\AmitarGalleryPlayer"
+  #else
+    #error Project root not found. Put this ISS file in the repository's tool\installer folder, or set AMITAR_GALLERY_PLAYER_PROJECT_ROOT to the folder containing pubspec.yaml.
+  #endif
+#endif
+
+; ---------------------------------------------------------------------------
+; Resolve the exact output produced by `flutter build windows`.
+; The canonical Flutter output path is build\windows\x64\runner\Release.
+; ---------------------------------------------------------------------------
+#ifndef BuildRoot
+  #define EnvBuildRoot GetEnv("AMITAR_GALLERY_PLAYER_BUILD_ROOT")
+
+  #if (EnvBuildRoot != "") && (FileExists(AddBackslash(EnvBuildRoot) + AppExeName) != 0) && (FileExists(AddBackslash(EnvBuildRoot) + "flutter_windows.dll") != 0) && (DirExists(AddBackslash(EnvBuildRoot) + "data\flutter_assets") != 0)
+    #define BuildRoot EnvBuildRoot
+  #elif (FileExists(AddBackslash(ProjectRoot) + "build\windows\x64\runner\Release\" + AppExeName) != 0) && (FileExists(AddBackslash(ProjectRoot) + "build\windows\x64\runner\Release\flutter_windows.dll") != 0) && (DirExists(AddBackslash(ProjectRoot) + "build\windows\x64\runner\Release\data\flutter_assets") != 0)
+    #define BuildRoot AddBackslash(ProjectRoot) + "build\windows\x64\runner\Release"
+  #elif (FileExists(AddBackslash(ProjectRoot) + "build\windows\x64\Release\" + AppExeName) != 0) && (FileExists(AddBackslash(ProjectRoot) + "build\windows\x64\Release\flutter_windows.dll") != 0) && (DirExists(AddBackslash(ProjectRoot) + "build\windows\x64\Release\data\flutter_assets") != 0)
+    #define BuildRoot AddBackslash(ProjectRoot) + "build\windows\x64\Release"
+  #elif (FileExists(AddBackslash(ProjectRoot) + "build\windows\runner\Release\" + AppExeName) != 0) && (FileExists(AddBackslash(ProjectRoot) + "build\windows\runner\Release\flutter_windows.dll") != 0) && (DirExists(AddBackslash(ProjectRoot) + "build\windows\runner\Release\data\flutter_assets") != 0)
+    #define BuildRoot AddBackslash(ProjectRoot) + "build\windows\runner\Release"
+  #elif (FileExists(AddBackslash(SourcePath) + AppExeName) != 0) && (FileExists(AddBackslash(SourcePath) + "flutter_windows.dll") != 0) && (DirExists(AddBackslash(SourcePath) + "data\flutter_assets") != 0)
+    #define BuildRoot SourcePath
+  #else
+    #error Flutter Windows Release output was not found. Expected build\windows\x64\runner\Release under the detected ProjectRoot. Run `flutter build windows` first, then compile this ISS directly. Alternatively set AMITAR_GALLERY_PLAYER_BUILD_ROOT to the exact folder containing amitar_gallery_player.exe.
+  #endif
+#endif
+
+; Final safety checks for explicit /DBuildRoot overrides.
+#if FileExists(AddBackslash(BuildRoot) + AppExeName) == 0
+  #error BuildRoot does not contain amitar_gallery_player.exe. BuildRoot must be the folder itself, not the EXE filename.
+#endif
+#if FileExists(AddBackslash(BuildRoot) + "flutter_windows.dll") == 0
+  #error BuildRoot is incomplete: flutter_windows.dll is missing.
+#endif
+#if DirExists(AddBackslash(BuildRoot) + "data\flutter_assets") == 0
+  #error BuildRoot is incomplete: data\flutter_assets is missing.
+#endif
+
+#ifndef OutputDir
+  #define OutputDir AddBackslash(ProjectRoot) + "dist"
+#endif
+
+#ifndef InstallerAssets
+  #define InstallerAssets AddBackslash(ProjectRoot) + "assets\installer"
+#endif
+
+; ============================================================================
+; SETUP
+; ============================================================================
 
 [Setup]
-; --- Identity -------------------------------------------------------
 AppId={{9CBACB29-5C48-4B90-9A6C-43D7D45F8D12}
-AppName={#AppName}
+AppName={#AppDisplayName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersion}
+AppVerName={#AppDisplayName} {#AppVersion}
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}
 AppUpdatesURL={#AppURL}/releases
-VersionInfoVersion={#AppVersion}
+
 VersionInfoCompany={#AppPublisher}
-VersionInfoDescription={#AppName} Setup
-VersionInfoProductName={#AppName}
+VersionInfoDescription={#AppDisplayName} Windows Installer
+VersionInfoProductName={#AppDisplayName}
 VersionInfoProductVersion={#AppVersion}
+VersionInfoVersion={#AppVersionInfo}
 
-; --- Requirements ---------------------------------------------------
-MinVersion=10.0.17763
-
-; --- Install location -----------------------------------------------
-DefaultDirName={autopf}\{#AppName}
-DefaultGroupName={#AppName}
+DefaultDirName={autopf}\AmitarGalleryPlayer
+DefaultGroupName={#AppDisplayName}
 DisableProgramGroupPage=yes
-PrivilegesRequired=admin
+DisableWelcomePage=no
+DisableDirPage=no
+DisableReadyPage=no
+DisableFinishedPage=no
+
+MinVersion=10.0.17763
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+PrivilegesRequired=admin
 
-; --- Output ---------------------------------------------------------
 OutputDir={#OutputDir}
 OutputBaseFilename=AmitarGalleryPlayer-{#AppVersion}-Windows-x64-Setup
 Compression=lzma2
 SolidCompression=yes
 
-; --- Theme: auto light/dark, modern look ----------------------------
-;  Inno Setup 7 natively adapts to Windows light/dark mode.
-;  windows11 style gives a cleaner, more modern light appearance.
 WizardStyle=modern dynamic windows11
+WizardImageStretch=yes
+WizardKeepAspectRatio=yes
+SetupLogging=yes
 
-; --- Branding (auto-skipped if file is missing) ---------------------
-#ifexist ProjectRoot + "\assets\icons\app-icon.ico"
+Uninstallable=yes
+UninstallDisplayName={#AppDisplayName} {#AppVersion}
+UninstallDisplayIcon={app}\{#AppExeName}
+CloseApplications=yes
+RestartApplications=no
+AlwaysRestart=no
+RestartIfNeededByRun=no
+
+; Optional app icon from the repository.
+#if FileExists(AddBackslash(ProjectRoot) + "assets\icons\app-icon.ico") != 0
 SetupIconFile={#ProjectRoot}\assets\icons\app-icon.ico
 #endif
 
-; Wizard banner: light + dark variants
-#ifexist InstallerAssets + "\wizard-banner.bmp"
+; Optional light/dark artwork. Missing artwork never prevents compilation.
+#if FileExists(AddBackslash(InstallerAssets) + "wizard-banner.bmp") != 0
 WizardImageFile={#InstallerAssets}\wizard-banner.bmp
-WizardImageStretch=yes
 #endif
-#ifexist InstallerAssets + "\wizard-banner-dark.bmp"
+#if FileExists(AddBackslash(InstallerAssets) + "wizard-banner-dark.bmp") != 0
 WizardImageFileDynamicDark={#InstallerAssets}\wizard-banner-dark.bmp
 #endif
-
-; Wizard small icon: light + dark variants
-#ifexist InstallerAssets + "\wizard-small.bmp"
+#if FileExists(AddBackslash(InstallerAssets) + "wizard-small.bmp") != 0
 WizardSmallImageFile={#InstallerAssets}\wizard-small.bmp
 #endif
-#ifexist InstallerAssets + "\wizard-small-dark.bmp"
+#if FileExists(AddBackslash(InstallerAssets) + "wizard-small-dark.bmp") != 0
 WizardSmallImageFileDynamicDark={#InstallerAssets}\wizard-small-dark.bmp
 #endif
 
-; --- License (auto-skipped if missing) ------------------------------
-#ifexist ProjectRoot + "\LICENSE"
+; The license page is included only when the repository has a LICENSE file.
+#if FileExists(AddBackslash(ProjectRoot) + "LICENSE") != 0
 LicenseFile={#ProjectRoot}\LICENSE
 #endif
 
-; --- Uninstall / cleanup --------------------------------------------
-UninstallDisplayIcon={app}\{#AppExeName}
-UninstallDisplayName={#AppName} {#AppVersion}
-Uninstallable=yes
-CloseApplications=yes
-RestartApplications=no
-UninstallFileDescription={#AppName} Uninstaller
+; ============================================================================
+; LANGUAGES AND TEXT
+; ============================================================================
 
-; --- Languages ------------------------------------------------------
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
-; Uncomment after installing Persian.isl into <Inno Setup 7>\Languages\
-; Name: "farsi"; MessagesFile: "compiler:Languages\Persian.isl"
 
-; --- Custom translatable strings ------------------------------------
 [CustomMessages]
+english.ModeCaption=Installation Mode
+english.ModeDescription=Choose how you want to install Amitar Gallery Player.
+english.ModeSubCaption=Simple installation uses recommended settings. Advanced installation lets you choose the destination folder and shortcuts.
+english.SimpleMode=Simple (recommended)
+english.AdvancedMode=Advanced (customize installation)
+english.StartMenuTask=Create a Start Menu shortcut
+english.DesktopTask=Create a desktop shortcut
+english.LaunchApp=Launch Amitar Gallery Player
+english.UninstallStatus=Removing Amitar Gallery Player...
+english.UninstallDone=Amitar Gallery Player has been uninstalled.
 english.FooterText=Made with ❤ by Seyed Amir Mohammad Emami
-farsi.FooterText=ساخته شده با ❤ توسط سید امیر محمد امامی
-english.DetailsBtnCaption=View Details
-farsi.DetailsBtnCaption=مشاهده جزئیات
-english.DetailsPageCaption=Installation Details
-farsi.DetailsPageCaption=جزئیات نصب
-english.DetailsPageDescription=The following operations are being performed:
-farsi.DetailsPageDescription=عملیات زیر در حال انجام است:
 
-; --- Tasks (shortcut management) ------------------------------------
+; ============================================================================
+; TASKS AND FILES
+; ============================================================================
+
 [Tasks]
-Name: "startmenu";   Description: "{cm:CreateStartMenuIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: checkedonce
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}";   GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "startmenu"; Description: "{cm:StartMenuTask}"; GroupDescription: "Additional shortcuts:"; Flags: checkedonce
+Name: "desktopicon"; Description: "{cm:DesktopTask}"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
-; --- Files ----------------------------------------------------------
 [Files]
 Source: "{#BuildRoot}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-; --- Shortcuts ------------------------------------------------------
+; ============================================================================
+; SHORTCUTS AND POST-INSTALL
+; ============================================================================
+
 [Icons]
-Name: "{group}\{#AppName}";            Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Tasks: startmenu
-Name: "{group}\Uninstall {#AppName}";  Filename: "{uninstallexe}";        Tasks: startmenu
-Name: "{autodesktop}\{#AppName}";      Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{group}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Tasks: startmenu
+Name: "{group}\Uninstall {#AppDisplayName}"; Filename: "{uninstallexe}"; Tasks: startmenu
+Name: "{autodesktop}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
-; --- Post-install ---------------------------------------------------
 [Run]
-Filename: "{app}\{#AppExeName}"; Description: "Launch {#AppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
 
-; ====================================================================
-;  Code section
-; ====================================================================
+; ============================================================================
+; PASCAL SCRIPT
+; ============================================================================
+
 [Code]
 var
   ModePage: TInputOptionWizardPage;
-  FooterLabel: TNewStaticText;
-  DetailsPage: TOutputProgressWizardPage;
-  DetailsBtn: TNewButton;
-  DetailsList: TNewListBox;
-  InstallLog: TStringList;
 
-{ ====================================================================
-  INSTALLER: INITIALIZATION
-  ==================================================================== }
+procedure WriteInstallerLog(const MessageText: String);
+begin
+  Log('[AmitarGalleryPlayer] ' + MessageText);
+end;
+
 procedure InitializeWizard;
 begin
-  { --- Detailed progress page (hidden by default) --- }
-  DetailsPage := CreateOutputProgressPage(
-    ExpandConstant('{cm:DetailsPageCaption}'),
-    ExpandConstant('{cm:DetailsPageDescription}'));
-  DetailsPage.SetProgress(0, 0);
+  WriteInstallerLog('Setup initialized.');
+  WriteInstallerLog('Version: {#AppVersion}');
+  WriteInstallerLog('Release bundle: {#BuildRoot}');
 
-  DetailsList := TNewListBox.Create(DetailsPage);
-  DetailsList.Parent := DetailsPage;
-  DetailsList.Left := ScaleX(8);
-  DetailsList.Top := DetailsPage.DescriptionLabel.Top + DetailsPage.DescriptionLabel.Height + ScaleY(8);
-  DetailsList.Width := DetailsPage.ClientWidth - ScaleX(16);
-  DetailsList.Height := DetailsPage.ClientHeight - DetailsList.Top - ScaleY(8);
-  DetailsList.Anchors := [akLeft, akTop, akRight, akBottom];
-  DetailsList.TabStop := False;
+  #if FileExists(AddBackslash(ProjectRoot) + "LICENSE") != 0
+  ModePage := CreateInputOptionPage(
+    wpLicense,
+    ExpandConstant('{cm:ModeCaption}'),
+    ExpandConstant('{cm:ModeDescription}'),
+    ExpandConstant('{cm:ModeSubCaption}'),
+    True,
+    False);
+  #else
+  ModePage := CreateInputOptionPage(
+    wpWelcome,
+    ExpandConstant('{cm:ModeCaption}'),
+    ExpandConstant('{cm:ModeDescription}'),
+    ExpandConstant('{cm:ModeSubCaption}'),
+    True,
+    False);
+  #endif
 
-  { --- "View Details" button on the Preparing page --- }
-  DetailsBtn := TNewButton.Create(WizardForm);
-  DetailsBtn.Parent := WizardForm.PreparingPage;
-  DetailsBtn.Left := ScaleX(8);
-  DetailsBtn.Top := WizardForm.PreparingPage.StatusLabel.Top +
-                    WizardForm.PreparingPage.StatusLabel.Height + ScaleY(16);
-  DetailsBtn.Width := ScaleX(110);
-  DetailsBtn.Height := ScaleY(26);
-  DetailsBtn.Caption := ExpandConstant('{cm:DetailsBtnCaption}');
-  DetailsBtn.OnClick := @DetailsBtnClick;
-
-  { --- Simple / Advanced mode selector --- }
-  ModePage := CreateInputOptionPage(wpWelcome,
-    'Installation Mode',
-    'Choose how you want to install {#AppName}.',
-    'Simple uses the recommended defaults. Advanced lets you pick the destination folder, components, and shortcuts.',
-    True, False);
-  ModePage.Add('Simple (recommended)');
-  ModePage.Add('Advanced (customize everything)');
+  ModePage.Add(ExpandConstant('{cm:SimpleMode}'));
+  ModePage.Add(ExpandConstant('{cm:AdvancedMode}'));
   ModePage.Values[0] := True;
 
-  { --- Minimal footer (theme-aware, no hard-coded colour) --- }
-  FooterLabel := TNewStaticText.Create(WizardForm);
-  FooterLabel.Parent     := WizardForm;
-  FooterLabel.AutoSize   := False;
-  FooterLabel.Left       := ScaleX(12);
-  FooterLabel.Top        := WizardForm.NextButton.Top + ScaleY(5);
-  FooterLabel.Width      := WizardForm.BackButton.Left - ScaleX(24);
-  FooterLabel.Height     := ScaleY(14);
-  FooterLabel.Layout     := tlCenter;
-  FooterLabel.Alignment  := taLeftJustify;
-  FooterLabel.Font.Size  := 8;
-  FooterLabel.Caption    := ExpandConstant('{cm:FooterText}');
-  // Font.Color is left at default: transparent under custom styles,
-  // so it automatically uses the correct foreground colour.
+  WizardForm.BeveledLabel.Caption := ExpandConstant('{cm:FooterText}');
+  WizardForm.BeveledLabel.Font.Size := 8;
 end;
 
-{ ====================================================================
-  DETAILS BUTTON CLICK
-  ==================================================================== }
-procedure DetailsBtnClick(Sender: TObject);
-begin
-  DetailsPage.Show;
-  if Assigned(InstallLog) and (InstallLog.Count > 0) then
-    DetailsList.Items.Assign(InstallLog);
-end;
-
-{ ====================================================================
-  LOG INSTALL STEPS
-  ==================================================================== }
-procedure CurStepChanged(CurStep: TSetupStep);
-begin
-  if CurStep = ssInstall then
-  begin
-    if not Assigned(InstallLog) then
-      InstallLog := TStringList.Create;
-    InstallLog.Clear;
-    InstallLog.Add('Starting installation...');
-  end
-  else if CurStep = ssPostInstall then
-  begin
-    if Assigned(InstallLog) then
-      InstallLog.Add('Installation completed successfully.');
-  end;
-end;
-
-{ ====================================================================
-  PAGE CHANGE HANDLER
-  ==================================================================== }
-procedure CurPageChanged(CurPageID: Integer);
-begin
-  if Assigned(FooterLabel) then
-    FooterLabel.Caption := ExpandConstant('{cm:FooterText}');
-
-  if Assigned(DetailsBtn) then
-    DetailsBtn.Visible := (CurPageID = wpPreparing);
-
-  if (CurPageID <> wpPreparing) and Assigned(DetailsPage) then
-    DetailsPage.Hide;
-end;
-
-{ ====================================================================
-  SKIP PAGES IN SIMPLE MODE
-  ==================================================================== }
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin
   Result := False;
-  if ModePage.Values[0] then
+  if Assigned(ModePage) and ModePage.Values[0] then
   begin
-    if (PageID = wpSelectDir) or (PageID = wpSelectComponents) or (PageID = wpSelectTasks) then
+    if (PageID = wpSelectDir) or (PageID = wpSelectTasks) then
       Result := True;
   end;
 end;
 
-{ ====================================================================
-  UNINSTALLER: CUSTOM TITLE
-  ==================================================================== }
-procedure InitializeUninstallProgressForm;
+function NextButtonClick(CurPageID: Integer): Boolean;
 begin
-  UninstallProgressForm.Caption := '{#AppName} {#AppVersion} — Uninstall';
+  Result := True;
+  if Assigned(ModePage) and (CurPageID = ModePage.ID) then
+  begin
+    if (ModePage.SelectedValueIndex < 0) then
+    begin
+      MsgBox('Select an installation mode to continue.', mbError, MB_OK);
+      Result := False;
+      Exit;
+    end;
+  end;
 end;
 
-{ ====================================================================
-  UNINSTALLER: STATUS UPDATES
-  ==================================================================== }
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  WizardForm.BeveledLabel.Caption := ExpandConstant('{cm:FooterText}');
+  case CurPageID of
+    wpWelcome: WriteInstallerLog('Welcome page displayed.');
+    wpLicense: WriteInstallerLog('License page displayed.');
+    wpSelectDir: WriteInstallerLog('Destination page displayed.');
+    wpSelectTasks: WriteInstallerLog('Shortcut options displayed.');
+    wpReady: WriteInstallerLog('Ready page displayed.');
+    wpInstalling: WriteInstallerLog('Installation started.');
+    wpFinished: WriteInstallerLog('Installation finished.');
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  case CurStep of
+    ssInstall:
+    begin
+      WriteInstallerLog('Copying application files to ' + ExpandConstant('{app}'));
+    end;
+    ssPostInstall:
+    begin
+      WriteInstallerLog('Application files installed successfully.');
+    end;
+    ssDone:
+    begin
+      WriteInstallerLog('Setup completed.');
+    end;
+  end;
+end;
+
+procedure InitializeUninstallProgressForm;
+begin
+  UninstallProgressForm.Caption := '{#AppDisplayName} {#AppVersion} - Uninstall';
+  UninstallProgressForm.StatusLabel.Caption := ExpandConstant('{cm:UninstallStatus}');
+  UninstallProgressForm.BeveledLabel.Caption := ExpandConstant('{cm:FooterText}');
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
-  if CurUninstallStep = usUninstall then
-    UninstallProgressForm.StatusLabel.Caption := 'Removing ' + '{#AppName}' + '...'
-  else if CurUninstallStep = usPostUninstall then
-    UninstallProgressForm.StatusLabel.Caption := 'Uninstallation complete.';
+  case CurUninstallStep of
+    usUninstall:
+      Log('[AmitarGalleryPlayer] Uninstallation started.');
+    usPostUninstall:
+    begin
+      Log('[AmitarGalleryPlayer] Uninstallation completed.');
+      UninstallProgressForm.StatusLabel.Caption := ExpandConstant('{cm:UninstallDone}');
+    end;
+  end;
 end;
