@@ -1,0 +1,16 @@
+{
+  "files.eol": "\n",
+  "[dart]": {
+    "editor.formatOnSave": true,
+    "editor.formatOnType": true,
+    "editor.rulers": [
+      80
+    ]
+  },
+  "editor.formatOnSave": false,
+  "search.exclude": {
+    "**/.dart_tool": true,
+    "**/build": true,
+    "**/dist": true
+  }
+}

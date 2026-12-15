@@ -1,0 +1,105 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Amitar: Bootstrap platforms",
+      "type": "process",
+      "command": "python",
+      "args": ["tool/bootstrap_platforms.py"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Pub get",
+      "type": "process",
+      "command": "flutter",
+      "args": ["pub", "get", "--no-example"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "dependsOn": ["Amitar: Bootstrap platforms"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Generate icons",
+      "type": "process",
+      "command": "dart",
+      "args": ["run", "flutter_launcher_icons"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "dependsOn": ["Amitar: Pub get"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Verify icons",
+      "type": "process",
+      "command": "python",
+      "args": ["tool/verify_platform_icons.py"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "dependsOn": ["Amitar: Generate icons"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Format Dart",
+      "type": "process",
+      "command": "dart",
+      "args": ["format", "lib", "test"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Analyze",
+      "type": "process",
+      "command": "flutter",
+      "args": ["analyze"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": {"kind": "build", "isDefault": true},
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Test",
+      "type": "process",
+      "command": "flutter",
+      "args": ["test", "--reporter", "expanded"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Build Android",
+      "type": "process",
+      "command": "python",
+      "args": ["tool/build.py", "android"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Build Web",
+      "type": "process",
+      "command": "python",
+      "args": ["tool/build.py", "web"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Build Windows",
+      "type": "process",
+      "command": "python",
+      "args": ["tool/build.py", "windows"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Run Web (Chrome)",
+      "type": "process",
+      "command": "flutter",
+      "args": ["run", "-d", "chrome", "--target", "lib/AmitarGalleryPlayer.dart"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Amitar: Build Web (release)",
+      "type": "process",
+      "command": "flutter",
+      "args": ["build", "web", "--release", "--target", "lib/AmitarGalleryPlayer.dart"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AmitarGalleryPlayer (Select device)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/lib/AmitarGalleryPlayer.dart",
+      "flutterMode": "debug"
+    },
+    {
+      "name": "AmitarGalleryPlayer (Windows desktop)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "deviceId": "windows",
+      "program": "${workspaceFolder}/lib/AmitarGalleryPlayer.dart",
+      "flutterMode": "debug"
+    },
+    {
+      "name": "AmitarGalleryPlayer (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "deviceId": "chrome",
+      "program": "${workspaceFolder}/lib/AmitarGalleryPlayer.dart",
+      "flutterMode": "debug"
+    },
+    {
+      "name": "AmitarGalleryPlayer (Edge)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}",
+      "deviceId": "edge",
+      "program": "${workspaceFolder}/lib/AmitarGalleryPlayer.dart",
+      "flutterMode": "debug"
+    }
+  ]
+}
