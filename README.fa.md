@@ -6,6 +6,10 @@
 <p align="center"><strong>یک کتابخانه؛ تمام خاطره‌ها؛ یک فضای رسانه‌ای روان.</strong></p>
 <p align="center">کتابخانه و پخش‌کنندهٔ تصویر، ویدیو و صوت؛ آفلاین‌محور و چندسکویی با Flutter.</p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Cross--Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS%20%7C%20Web-2ea44f?style=for-the-badge&logo=flutter&logoColor=white" alt="Cross-Platform" />
+</p>
+
 [English](README.md) · [فارسی](README.fa.md) · [گزارش آخرین اصلاحات](RELEASE_REPORT_FA_2026-12-12.md) · [گزارش تکمیل رابط و شخصی‌سازی](POLISH_REPORT_FA_2026-12-12.md)
 
 <p align="center">
