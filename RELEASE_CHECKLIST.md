@@ -1,0 +1,26 @@
+# Release checklist — pinned 1.0.0
+
+- [ ] Confirm `pubspec.yaml` is exactly `1.0.0+1`, Dart `appVersion` is `1.0.0`, and installer `AppVersion` is `1.0.0`.
+- [ ] Confirm Windows Release produces a verified `*-Windows-x64-Portable.zip`; confirm `*-Windows-x64-Setup.exe` is also present when Inno Setup compilation succeeds.
+- [ ] Run `python tool/check_release_version.py --tag v1.0.0`.
+- [ ] Run `flutter pub get` on the supported Flutter SDK and verify resolved editor packages.
+- [ ] Run Dart format, `flutter analyze --fatal-infos`, `flutter test`, and strict source validation.
+- [ ] Verify the playback-speed menu exposes all 11 options (0.25×–4×) on the primary video and audio controls; test changing rate while switching media.
+- [ ] Play a local 1080p and 4K sample in Release mode; verify A/V sync, frame pacing, seek, pause/resume, and rate changes on each target GPU/decoder.
+- [ ] On Android/iOS, verify no new thumbnail/frame extraction starts while Player is foreground, a video is opening/playing, or the app is backgrounded; confirm the queue resumes after returning to the gallery and pausing/closing video.
+- [ ] Verify auto-hide controls reveal on touch anywhere in the media stage, remain visible during one-/two-finger input and trackpad gestures, and do not leave invisible buttons hit-testable after fade. Check the first-tap-reveals / second-tap-activates behavior.
+- [ ] Verify the mobile player stage has no live backdrop blur and the 1× video texture stays on the direct render path; compare frame pacing in Release/Profile on target hardware.
+- [ ] Verify image zoom with buttons, pinch, one-finger pan after zoom, left-mouse drag after zoom, double-tap/click, trackpad and reset; confirm the top auto-hide chrome does not steal pointer input.
+- [ ] Test the above image and playback interactions on real Android, iOS, Windows, Linux, macOS and Web targets; source-contract tests are not a substitute for device testing.
+- [ ] Build Android with `python tool/build.py android` (includes checksum-verified libmpv JAR prefetch).
+- [ ] Run `flutter run -d chrome` and `flutter build web --release`; verify native-only MPV diagnostics are excluded by conditional import, local SVG is rendered through bounded `SvgPicture.memory`, and browser codec limitations are reported without native decoder metrics.
+- [ ] Build Web, Windows, Linux and Apple targets on their supported host runners.
+- [ ] Configure all four Android signing secrets before creating a version tag; verify the APK/AAB signer certificate and upload key fingerprint. Branch/PR debug keys are not valid for a public release.
+- [ ] Verify Windows Visual Studio ATL is installed (`atlmfc/include/atlbase.h` and `atlmfc/lib/x64/atls.lib`) and the SMTC flyout identifies the app by its AUMID.
+- [ ] Verify Apple artifacts are publisher-signed and notarized where required; an unsigned iOS .app archive is not an installable IPA.
+- [ ] Install the Linux DEB in a clean x86_64 VM; verify GTK, libmpv, JSON-GLib, libsecret and an active Secret Service provider resolve without missing shared libraries.
+- [ ] Inspect the Android APK/AAB and desktop artifacts; verify file sizes and checksums.
+- [ ] Verify the CI lockfile is committed, all six target build jobs passed on their host runners, and no skipped platform job is mistaken for a successful build.
+- [ ] Inspect GitHub Actions results for the exact commit being released.
+- [ ] Verify repository branch head, README links, bilingual docs, changelog and source manifest.
+- [ ] Create/push `v1.0.0` only after all release checks pass. Do not create a higher version tag.
