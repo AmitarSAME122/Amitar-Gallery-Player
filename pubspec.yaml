@@ -17,7 +17,7 @@ dependencies:
   pro_image_editor: ^14.32.0
   # Native FFmpeg toolchain, deliberately excluding GPL-only codecs. Web uses
   # browser-provided media capabilities and does not bundle this native engine.
-  ffmpeg_kit_flutter_new_full: ^3.0.0
+  ffmpeg_kit_flutter_new_full: ^4.0.2
   # Direct localizations dependency required by ProImageEditor's v14 UI layer.
   material_ui: ^1.13.0
   # Microsoft Fluent UI System Icons; bundled font glyphs work on mobile, desktop and Web.
